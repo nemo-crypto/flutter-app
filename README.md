@@ -4,6 +4,10 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 
 [在线体验](https://nemo-crypto.github.io/flutter-app/) · [抽卡业务示例](https://nemo-crypto.github.io/flutter-app/gacha/) · [测试与发布手册](docs/test.md)
 
+## 第一次动手
+
+按下文先跑 Chrome。新增一条任务、标记完成，切到「已完成」后刷新，确认任务还能找回。想用手机或模拟器时，先跑 `flutter devices` 获取设备 ID，沿用同一套操作验证。设备没有出现时按 `flutter doctor` 对应平台的提示处理。[Demo 操作手册](docs/demo.zh-CN.md)
+
 ## 从零开始
 
 - Flutter **3.50.1**，版本记录在 [`.flutter-version`](.flutter-version)
