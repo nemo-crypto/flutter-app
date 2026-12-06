@@ -43,6 +43,17 @@ iOS 的云端测试通过 `scripts/ios-simulator-test.sh <simulator-id>` 运行�
 
 在 GitHub 新仓库的 **Settings → Pages** 选择 **GitHub Actions**，即可使用已有工作流把模板部署到项目根目录，抽卡示例部署到 `/gacha/`。工作流自动读取仓库名生成项目站点的 base href。
 
+### 手动发布 Web
+
+先在仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。推送到 `main`，或者在 **Actions** 手动运行 **Publish demo to GitHub Pages**。打开工作流给出的地址，检查任务筛选、刷新后的任务记录及 `/gacha/` 详情入口。
+
+也可以构建后上传到静态站点。以下以 `/flutter-app/` 为公开目录，可按域名配置替换。
+
+```bash
+flutter build web --base-href=/flutter-app/ --output=build/pages
+flutter build web --target=lib/demo.dart --base-href=/flutter-app/gacha/ --output=build/pages/gacha
+```
+
 ### Android 签名
 
 本地复制 `android/key.properties.example` 到 `android/key.properties`，配置 upload keystore、alias 与密码。再运行 `flutter build appbundle --release`，产物位于 `build/app/outputs/bundle/release/`。

@@ -4,11 +4,13 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 
 [在线体验](https://nemo-crypto.github.io/flutter-app/) · [抽卡业务示例](https://nemo-crypto.github.io/flutter-app/gacha/) · [测试与发布手册](docs/test.md)
 
-## 快速开始
+## 从零开始
 
-- Flutter **3.47.1**，版本记录在 [`.flutter-version`](.flutter-version)
+- Flutter **3.50.1**，版本记录在 [`.flutter-version`](.flutter-version)
 - Android 使用 JDK 17、Android SDK 36 和 NDK 28.2.13676358，支持 Android 7.0 / API 24 及以上
 - iOS 使用 macOS、Xcode 和 iOS Simulator，支持 iOS 15 及以上
+
+先安装 Git 和 Flutter stable SDK，并把 Flutter 的 `bin` 加到 PATH。用 `flutter --version` 核对版本。第一次体验可以先用 Chrome，在装好 Android Studio 或 Xcode 后再切换到设备。 [Flutter 安装指南](https://docs.flutter.dev/install)
 
 ```bash
 git clone https://github.com/nemo-crypto/flutter-app.git
@@ -16,12 +18,12 @@ cd flutter-app
 flutter doctor -v
 flutter pub get --enforce-lockfile
 flutter devices
-flutter run -d <device-id>
+flutter run -d chrome
 ```
 
-`<device-id>` 替换为 `flutter devices` 输出的实际 ID。也可以运行 `flutter run -d chrome` 先看 Web 版本。Android 环境首次配置时按 `flutter doctor` 的提示完成 SDK 许可证确认。
+切换到模拟器或设备时运行 `flutter run -d <device-id>`，将 `<device-id>` 替换为 `flutter devices` 列出的 ID。Android 环境首次配置时按 `flutter doctor` 的提示完成 SDK 许可证确认。
 
-默认进入任务示例。可以新增任务、标记完成、通过平台原生样式的弹窗清除已完成任务。**Components** 展示按钮、表单反馈、加载、空状态、错误重试和动画。**Settings** 可切换浅色、深色或跟随系统。任务与主题选择保存在当前应用会话，重启后从默认值开始。
+默认进入任务示例。可以新增任务、标记完成、通过平台原生样式的弹窗清除已完成任务。**Components** 展示按钮、表单反馈、加载、空状态、错误重试和动画。**Settings** 可切换浅色、深色或跟随系统。默认入口将任务保存在当前设备或浏览器。可以按全部、进行中和已完成筛选，查看完成进度，刷新后继续。主题选择应用于当前会话。 [Demo 操作手册](docs/demo.zh-CN.md)
 
 ## 拿来开发自己的 App
 
@@ -34,7 +36,7 @@ flutter run -d <device-id>
 | [`lib/core/network/`](lib/core/network/) | 可选的 JSON HTTP 适配，抽卡示例演示真实 API 接入 |
 | [`integration_test/`](integration_test/) | 在模拟器和设备上运行的用户流程 |
 
-添加一个业务功能时，可参考 `tasks/`。页面渲染状态并发送操作，Controller 处理请求、重复操作和失败状态，Repository 负责读取和更新数据。替换 `StarterApp.taskRepository` 可在 Widget 测试注入假数据，也可在应用入口接入本地存储或生产 API。
+添加一个业务功能时，可参考 `tasks/`。页面渲染状态并发送操作，Controller 处理请求、重复操作和失败状态，Repository 负责读取和更新数据。替换 `StarterApp.taskRepository` 可在 Widget 测试注入假数据，默认入口接入设备本地存储，发布自己的业务时可以替换为生产 API。
 
 手机使用底部导航，宽度达到 720 逻辑像素时改用侧栏。UI 库提供安全区布局、键盘焦点管理、滚动表单、系统主题和减少动态效果支持。业务异步状态由 Controller 决定，动画仅用于展示。
 

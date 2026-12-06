@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_starter/app/starter_app.dart';
 import 'package:flutter_starter/features/tasks/task_repository.dart';
 import 'package:flutter_starter/ui/starter_ui.dart';

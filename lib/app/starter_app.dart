@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/gallery/gallery_page.dart';
 import '../features/settings/settings_page.dart';
