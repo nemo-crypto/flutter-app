@@ -11,6 +11,12 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 
 [Demo 操作手册](docs/demo.zh-CN.md)
 
+### 验证任务保存与过滤
+
+运行 `flutter test test/persisted_task_repository_test.dart`，再从浏览器新增一项任务并切换完成状态，刷新后检查完成列表。
+
+存储测试和浏览器操作分别提供两份证据。页面起不来时先用 `flutter --version` 核对 SDK。 [查看相关代码或说明](test/persisted_task_repository_test.dart)
+
 ## 从零开始
 
 - Flutter **3.50.1**，版本记录在 [`.flutter-version`](.flutter-version)
