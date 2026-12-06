@@ -9,9 +9,15 @@ class PersistedTaskRepository implements TaskRepository {
 
   final SharedPreferencesAsync _preferences;
   static const _key = 'starter.tasks.v1';
+  Future<void> _pending = Future<void>.value();
 
   @override
   Future<List<Task>> load() async {
+    await _pending;
+    return _read();
+  }
+
+  Future<List<Task>> _read() async {
     final saved = await _preferences.getString(_key);
     if (saved == null) return LocalTaskRepository().load();
     return (jsonDecode(saved) as List<dynamic>)
@@ -37,26 +43,30 @@ class PersistedTaskRepository implements TaskRepository {
     return tasks;
   }
 
-  @override
-  Future<List<Task>> add(String title) async {
-    final tasks = await load();
-    final nextId = tasks.fold(0, (id, task) => task.id > id ? task.id : id) + 1;
-    return _save([...tasks, Task(id: nextId, title: title)]);
+  Future<List<Task>> _update(List<Task> Function(List<Task>) change) {
+    final result = _pending.then((_) async => _save(change(await _read())));
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
   }
 
   @override
-  Future<List<Task>> setCompleted(int id, bool completed) async {
-    final tasks = await load();
-    return _save([
+  Future<List<Task>> add(String title) => _update((tasks) {
+    final nextId = tasks.fold(0, (id, task) => task.id > id ? task.id : id) + 1;
+    return [...tasks, Task(id: nextId, title: title)];
+  });
+
+  @override
+  Future<List<Task>> setCompleted(int id, bool completed) => _update(
+    (tasks) => [
       for (final task in tasks)
         if (task.id == id)
           Task(id: id, title: task.title, completed: completed)
         else
           task,
-    ]);
-  }
+    ],
+  );
 
   @override
-  Future<List<Task>> removeCompleted() async =>
-      _save((await load()).where((task) => !task.completed).toList());
+  Future<List<Task>> removeCompleted() =>
+      _update((tasks) => tasks.where((task) => !task.completed).toList());
 }

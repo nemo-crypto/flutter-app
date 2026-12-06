@@ -19,6 +19,16 @@ void main() {
     await reopened.removeCompleted();
     expect((await reopened.load()).any((item) => item.completed), isFalse);
   });
+
+  test('concurrent writes keep both tasks and use distinct IDs', () async {
+    final repository = PersistedTaskRepository(_MemoryPreferences());
+    await Future.wait([repository.add('First'), repository.add('Second')]);
+    final tasks = (await repository.load())
+        .skipWhile((task) => task.title != 'First')
+        .toList();
+    expect(tasks.map((task) => task.title), ['First', 'Second']);
+    expect(tasks.map((task) => task.id).toSet(), hasLength(2));
+  });
 }
 
 class _MemoryPreferences implements SharedPreferencesAsync {
