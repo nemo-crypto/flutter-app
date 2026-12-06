@@ -6,7 +6,10 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 
 ## 第一次动手
 
-按下文先跑 Chrome。新增一条任务、标记完成，切到「已完成」后刷新，确认任务还能找回。想用手机或模拟器时，先跑 `flutter devices` 获取设备 ID，沿用同一套操作验证。设备没有出现时按 `flutter doctor` 对应平台的提示处理。[Demo 操作手册](docs/demo.zh-CN.md)
+1. 执行 `flutter run -d chrome`，新增一项任务、标记完成、刷新并核对已完成列表。然后用 `flutter test` 验证本地的现有测试。
+2. 改用 Android 或 iOS 时，先运行 `flutter devices`，将输出的 ID 填给 `-d`。设备缺失时优先处理 `flutter doctor` 报告中的目标平台。
+
+[Demo 操作手册](docs/demo.zh-CN.md)
 
 ## 从零开始
 
@@ -14,7 +17,7 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 - Android 使用 JDK 17、Android SDK 36 和 NDK 28.2.13676358，支持 Android 7.0 / API 24 及以上
 - iOS 使用 macOS、Xcode 和 iOS Simulator，支持 iOS 15 及以上
 
-先安装 Git 和 Flutter stable SDK，并把 Flutter 的 `bin` 加到 PATH。用 `flutter --version` 核对版本。第一次体验可以先用 Chrome，在装好 Android Studio 或 Xcode 后再切换到设备。 [Flutter 安装指南](https://docs.flutter.dev/install)
+先安装 Git 和上面指定的 Flutter SDK，并把该版本的 `bin` 加到 PATH。运行 `flutter --version`，确认终端使用 Flutter 3.50.1 和 Dart 3.14.0。如果仍显示 Dart 3.13.x，在 macOS 或 Linux 上可用 `command -v flutter` 确认当前命令指向哪个 SDK。第一次体验可以先用 Chrome，在装好 Android Studio 或 Xcode 后再切换到设备。 [Flutter 安装指南](https://docs.flutter.dev/install)
 
 ```bash
 git clone https://github.com/nemo-crypto/flutter-app.git
