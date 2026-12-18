@@ -1,4 +1,4 @@
-# Flutter Starter
+# Flutter Starter + React Native Mobile Lab
 
 Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例启动，包含 Material 3 主题、组件目录、动效、可替换的数据层和设备 UI 测试。
 
@@ -16,6 +16,22 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 运行 `flutter test test/persisted_task_repository_test.dart`，再从浏览器新增一项任务并切换完成状态，刷新后检查完成列表。
 
 存储测试和浏览器操作分别提供两份证据。页面起不来时先用 `flutter --version` 核对 SDK。 [查看相关代码或说明](test/persisted_task_repository_test.dart)
+
+## 移动端案例
+
+| 要体验的能力 | 入口 | 运行方式 |
+| --- | --- | --- |
+| 金额精度、交易复核、拒签与超时查单 | Flutter → Components → Transfer lab | `flutter run -d chrome` |
+| 离线签名、改动金额验签失败、跨进程恢复 | [React Native 钱包](mobile/src/Transfer.tsx) | 在 `mobile/` 执行 `npm ci` 后运行 `npm run ios` 或 `npm run android` |
+| 原生省电模式、离线消息、语音权限、双向 WebView | [操作手册与测试矩阵](mobile/README.md) | 同一 React Native 示例的其余标签页 |
+
+两个客户端独立运行。所有交易均为本地演示，不能连接主网或处理真实资金。原 Flutter 启动入口、任务数据和抽卡示例保持独立。
+
+### iPhone 模拟器实测
+
+| 交易复核 | 离线消息 | 听众入房 | 只读 WebView |
+| --- | --- | --- | --- |
+| ![交易复核](mobile/screens/wallet.png) | ![离线消息](mobile/screens/messages.png) | ![语音房](mobile/screens/room.png) | ![网页读取费率](mobile/screens/webview.png) |
 
 ## 从零开始
 

@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Nemo Lab",
+    "slug": "nemo-mobile-lab",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "com.example.nemomobilelab",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Test microphone access for the demo room."
+      }
+    },
+    "android": {
+      "package": "com.example.nemomobilelab",
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Test microphone access for the demo room.",
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ]
+  }
+}

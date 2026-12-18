@@ -1,0 +1,63 @@
+name: React Native lab
+on:
+  push:
+    paths: ['mobile/**', '.github/workflows/mobile-lab.yml']
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile-lab.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run bundle
+  native:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: ios
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npx expo prebuild --platform ${{ matrix.platform }} --no-install
+      - if: matrix.platform == 'android'
+        run: cd android && ./gradlew :app:assembleDebug
+      - if: matrix.platform == 'ios'
+        run: |
+          cd ios
+          pod install
+          xcodebuild -workspace NemoLab.xcworkspace -scheme NemoLab -configuration Debug -destination 'generic/platform=iOS Simulator' build
