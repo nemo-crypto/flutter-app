@@ -71,3 +71,22 @@ tests/ios/smoke.sh <模拟器UDID>
 ```
 
 测试工程由脚本在临时目录创建，使用 XCUITest 直接操作已安装的 com.example.nemomobilelab。用例覆盖签名载荷变更、终止进程后查单、离线消息重试、听众断线重连和 WebView 双向响应。无需真实钱包、麦克风录音或生产服务。
+
+## Android 回归与离线安装
+
+选择专用模拟器，在新会话的钱包首页执行 `python3 tests/android_smoke.py emulator-5554`，替换为 `adb devices` 输出的模拟器编号。脚本只点击示例包内的控件，检查超时、查单、网页响应及签名拒绝。UI 文案使用中文，测试前关闭系统弹窗。
+
+- 调试时若 Metro 对模拟器的 10.0.2.2 返回 403，可执行 `adb -s emulator-5554 reverse tcp:8081 tcp:8081`，在 React Native 开发者设置中将调试服务器改为 `localhost:8081` 后重新加载。无需对外开放开发服务器。
+- Android WebView 可能传回不带尾斜杠的来源，iOS 可能传回完整基址。两者都做精确匹配，不接受其他端口、路径和子域。
+- Debug 模板可能加入悬浮窗权限。发布前检查合并后的最终清单，不能只检查 app.json。
+
+在 `mobile/` 下构建可离线运行的 arm64 演示包：
+
+```sh
+npx expo prebuild --platform android --no-install
+cd android
+NODE_ENV=production ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+adb -s emulator-5554 install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Expo 示例生成的 release 构建默认使用开发签名，此包仅供本地测试。上架需独立的签名配置和商店审核，不要把凭据或安装包提交进仓库。

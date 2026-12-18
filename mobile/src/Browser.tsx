@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import WebView from 'react-native-webview';
 import { randomUUID } from 'expo-crypto';
-import { bridge, origin } from './core';
+import { bridge, origin, trustedPage } from './core';
 import { s, Action } from './ui';
 
 function Page() {
@@ -42,7 +42,7 @@ function Page() {
         javaScriptCanOpenWindowsAutomatically={false}
         onOpenWindow={() => set('已拒绝新窗口')}
         onShouldStartLoadWithRequest={(r) =>
-          r.url === origin || r.url === 'about:blank'
+          trustedPage(r.url) || r.url === 'about:blank'
         }
         onMessage={({ nativeEvent: e }) => {
           const reply = receive(e.url, e.data);

@@ -41,6 +41,13 @@ jobs:
           java-version: '17'
       - run: scripts/install-flutter.sh
       - run: flutter pub get --enforce-lockfile
+      # Preserve the starter APK before emulator tests rebuild it with a test entry point.
+      - run: flutter build apk --debug --no-pub
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
       - name: Enable KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-android-kvm.rules
@@ -53,12 +60,6 @@ jobs:
           arch: x86_64
           target: google_apis
           script: scripts/device-test.sh emulator-5554
-      - run: flutter build apk --debug --no-pub
-      - uses: actions/upload-artifact@v7
-        with:
-          name: android-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
 
   ios:
     needs: verify

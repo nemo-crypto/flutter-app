@@ -143,11 +143,16 @@ export class Wallet {
   }
 }
 
-export const origin = 'https://demo.invalid/';
+const trustedHost = 'https://demo.invalid';
+export const origin = trustedHost + '/';
+// Android posts a serialized origin; WKWebView reports the full base URL.
+export function trustedPage(url: string) {
+  return url === trustedHost || url === origin;
+}
 export function bridge(nonce: string) {
   const seen = new Set<number>();
   return (url: string, raw: string) => {
-    if (url !== origin || raw.length > 512 || seen.size >= 100) return null;
+    if (!trustedPage(url) || raw.length > 512 || seen.size >= 100) return null;
     try {
       const m = JSON.parse(raw);
       if (

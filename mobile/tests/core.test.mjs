@@ -197,3 +197,20 @@ test('page rotation invalidates messages and requests are bounded', () => {
   for (let i = 1; i <= 100; i++) assert.equal(call(i).id, i);
   assert.equal(call(101), null);
 });
+test('Android origin and iOS document URL are the only accepted senders', () => {
+  const message = JSON.stringify({
+    nonce: 'test',
+    method: 'demo.status',
+    id: 1,
+  });
+  for (const url of ['https://demo.invalid', 'https://demo.invalid/'])
+    assert.equal(bridge('test')(url, message).feeCents, 25);
+  for (const url of [
+    'about:blank',
+    'https://demo.invalid:8080',
+    'http://demo.invalid',
+    'https://demo.invalid/bad',
+    'https://demo.invalid.evil.test',
+  ])
+    assert.equal(bridge('test')(url, message), null);
+});
