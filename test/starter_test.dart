@@ -33,6 +33,22 @@ void main() {
     expect(find.text('Could not load items'), findsOneWidget);
   });
 
+  testWidgets('lazy tabs preserve drafts when returning', (tester) async {
+    await tester.pumpWidget(const StarterApp());
+    await tester.pumpAndSettle();
+    final lab = find.text('Transfer lab', skipOffstage: false);
+    expect(lab, findsNothing);
+    final title = find.byKey(const Key('task-title'));
+    await tester.enterText(title, 'Unsaved draft');
+    await tester.tap(find.byKey(const Key('rail-components')));
+    await tester.pumpAndSettle();
+    expect(lab, findsOneWidget);
+    await tester.tap(find.byKey(const Key('rail-tasks')));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsaved draft'), findsOneWidget);
+    expect(lab, findsOneWidget);
+  });
+
   testWidgets('shared animations follow system reduced motion', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

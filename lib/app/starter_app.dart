@@ -63,12 +63,16 @@ class _StarterShellState extends State<_StarterShell> {
     (id: 'components', label: 'Components', icon: Icons.widgets_outlined),
     (id: 'settings', label: 'Settings', icon: Icons.settings_outlined),
   ];
+  final _visited = <int>{0};
   var _selected = 0;
 
   void _select(int index) {
     if (index == _selected) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _selected = index);
+    setState(() {
+      _visited.add(index);
+      _selected = index;
+    });
   }
 
   @override
@@ -108,7 +112,9 @@ class _StarterShellState extends State<_StarterShell> {
                       enabled: index == _selected,
                       child: ExcludeFocus(
                         excluding: index != _selected,
-                        child: widget.pages[index],
+                        child: _visited.contains(index)
+                            ? widget.pages[index]
+                            : const SizedBox.shrink(),
                       ),
                     ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/starter_ui.dart';
+import '../transfer/transfer_page.dart';
 
 class GalleryPage extends StatefulWidget {
   const GalleryPage({super.key});
@@ -50,6 +51,15 @@ class _GalleryPageState extends State<GalleryPage> {
                       }
                     },
                     child: const Text('Open dialog'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const TransferPage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.swap_horiz),
+                    label: const Text('Transfer lab'),
                   ),
                   const FilledButton(onPressed: null, child: Text('Disabled')),
                 ],

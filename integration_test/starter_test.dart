@@ -55,6 +55,27 @@ void main() {
 
     final wide =
         tester.view.physicalSize.width / tester.view.devicePixelRatio >= 720;
+    await tester.tap(
+      find.byKey(Key(wide ? 'rail-components' : 'nav-components')),
+    );
+    await tester.pumpAndSettle();
+    final lab = find.text('Transfer lab');
+    await tester.ensureVisible(lab);
+    await tester.tap(lab);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('reject'));
+    await tester.pumpAndSettle();
+    final review = find.text('Review transfer');
+    await tester.ensureVisible(review);
+    await tester.tap(review);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simulate signing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not signed · No debit'), findsOneWidget);
+    expect(find.text(r'Demo USD · $100.00'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(Key(wide ? 'rail-settings' : 'nav-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
