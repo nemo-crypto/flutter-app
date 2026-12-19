@@ -14,39 +14,68 @@ class AppPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.subtitle,
+    this.slivers = const [],
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> children;
 
+  /// Optional lazy content below the fixed set of page children.
+  final List<Widget> slivers;
+
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.all(AppSpacing.large),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.headlineLarge,
+  Widget build(BuildContext context) {
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.headlineLarge),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: AppSpacing.small),
+          Text(subtitle!, style: Theme.of(context).textTheme.bodyLarge),
+        ],
+        const SizedBox(height: AppSpacing.large),
+        ...children,
+      ],
+    );
+    const maxWidth = 900.0;
+    if (slivers.isEmpty) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.large),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: content,
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inset = (constraints.maxWidth - maxWidth) / 2;
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.symmetric(
+                horizontal: inset > AppSpacing.large ? inset : AppSpacing.large,
+                vertical: AppSpacing.large,
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(child: content),
+                  ...slivers,
+                ],
               ),
             ),
-            if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.small),
-              Text(subtitle!, style: Theme.of(context).textTheme.bodyLarge),
-            ],
-            const SizedBox(height: AppSpacing.large),
-            ...children,
           ],
-        ),
-      ),
-    ),
-  );
+        );
+      },
+    );
+  }
 }
 
 class AppPanel extends StatelessWidget {

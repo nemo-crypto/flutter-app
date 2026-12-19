@@ -24,7 +24,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final task = find.widgetWithText(CheckboxListTile, 'Device smoke test');
-    await tester.ensureVisible(task);
+    final list = find
+        .ancestor(of: add, matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(task, 150, scrollable: list);
+    await tester.pumpAndSettle();
     await tester.tap(task);
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(task).value, isTrue);

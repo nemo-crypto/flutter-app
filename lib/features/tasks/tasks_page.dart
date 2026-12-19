@@ -53,20 +53,46 @@ class _TasksPageState extends State<TasksPage> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final tasks = controller.tasks;
-        final completed = tasks?.where((task) => task.completed).length ?? 0;
-        final visibleTasks = tasks?.where(
-          (task) => switch (_filter) {
-            _TaskFilter.all => true,
-            _TaskFilter.active => !task.completed,
-            _TaskFilter.completed => task.completed,
-          },
-        );
+        final tasks = controller.tasks ?? const [];
+        final completed = tasks.where((task) => task.completed).length;
+        final visibleTasks = switch (_filter) {
+          _TaskFilter.all => tasks,
+          _TaskFilter.active => tasks.where((task) => !task.completed).toList(),
+          _TaskFilter.completed =>
+            tasks.where((task) => task.completed).toList(),
+        };
         return AppPage(
           title: 'Tasks',
           subtitle: 'Track and filter tasks without an account.',
+          slivers: [
+            SliverList.builder(
+              itemCount: visibleTasks.length,
+              itemBuilder: (context, index) {
+                final task = visibleTasks[index];
+                return CheckboxListTile(
+                  key: ValueKey(task.id),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(task.title),
+                  value: task.completed,
+                  onChanged: controller.busy
+                      ? null
+                      : (_) => controller.toggle(task),
+                );
+              },
+            ),
+            if (completed > 0)
+              SliverToBoxAdapter(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: controller.busy ? null : _removeCompleted,
+                    child: const Text('Remove completed'),
+                  ),
+                ),
+              ),
+          ],
           children: [
-            if (tasks == null)
+            if (controller.tasks == null)
               if (controller.failed)
                 AppMessage(
                   icon: Icons.error_outline,
@@ -76,7 +102,7 @@ class _TasksPageState extends State<TasksPage> {
                 )
               else
                 const AppLoading(label: 'Loading tasks'),
-            if (tasks != null) ...[
+            if (controller.tasks != null) ...[
               Form(
                 key: _form,
                 child: TextFormField(
@@ -136,28 +162,10 @@ class _TasksPageState extends State<TasksPage> {
                     ),
                 ],
               ),
-              if (visibleTasks!.isEmpty)
+              if (visibleTasks.isEmpty)
                 AppMessage(
                   icon: Icons.inbox_outlined,
                   title: tasks.isEmpty ? 'No tasks yet' : 'No matching tasks',
-                ),
-              for (final task in visibleTasks)
-                CheckboxListTile(
-                  key: ValueKey(task.id),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(task.title),
-                  value: task.completed,
-                  onChanged: controller.busy
-                      ? null
-                      : (_) => controller.toggle(task),
-                ),
-              if (tasks.any((task) => task.completed))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: controller.busy ? null : _removeCompleted,
-                    child: const Text('Remove completed'),
-                  ),
                 ),
             ],
           ],
