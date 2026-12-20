@@ -21,6 +21,7 @@ Flutter 与 Dart 的 Android、iOS 应用模板。克隆后可以用内置示例
 
 | 要体验的能力 | 入口 | 运行方式 |
 | --- | --- | --- |
+| 现货与永续行情、K 线及自选 | Flutter → Markets | [行情 Demo 操作手册](docs/markets.zh-CN.md) |
 | 金额精度、交易复核、拒签与超时查单 | Flutter → Components → Transfer lab | `flutter run -d chrome` |
 | 离线签名、改动金额验签失败、跨进程恢复 | [React Native 钱包](mobile/src/Transfer.tsx) | 在 `mobile/` 执行 `npm ci` 后运行 `npm run ios` 或 `npm run android` |
 | 原生省电模式、离线消息、语音权限、双向 WebView | [操作手册与测试矩阵](mobile/README.md) | 同一 React Native 示例的其余标签页 |

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../features/gallery/gallery_page.dart';
+import '../features/markets/presentation/markets_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/tasks/task_repository.dart';
 import '../features/tasks/tasks_controller.dart';
@@ -43,6 +44,7 @@ class _StarterAppState extends State<StarterApp> {
           themeMode: _themeMode,
           onThemeChanged: (mode) => setState(() => _themeMode = mode),
         ),
+        const MarketsPage(),
       ],
     ),
   );
@@ -62,6 +64,7 @@ class _StarterShellState extends State<_StarterShell> {
     (id: 'tasks', label: 'Tasks', icon: Icons.checklist_outlined),
     (id: 'components', label: 'Components', icon: Icons.widgets_outlined),
     (id: 'settings', label: 'Settings', icon: Icons.settings_outlined),
+    (id: 'markets', label: 'Markets', icon: Icons.show_chart),
   ];
   final _visited = <int>{0};
   var _selected = 0;
