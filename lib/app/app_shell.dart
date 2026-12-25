@@ -73,11 +73,17 @@ class _AppShellState extends State<AppShell>
 
     _pages[index] ??= _buildPage(index);
     final transitionId = ++_transitionId;
+    final animate = !MediaQuery.disableAnimationsOf(context);
     setState(() {
       _previousIndex = _currentIndex;
       _currentIndex = index;
-      _isPageTransitioning = true;
+      _isPageTransitioning = animate;
     });
+
+    if (!animate) {
+      _pageTransitionController.stop();
+      return;
+    }
 
     _pageTransitionController.forward(from: 0).whenComplete(() {
       if (!mounted || transitionId != _transitionId) {
@@ -88,46 +94,34 @@ class _AppShellState extends State<AppShell>
   }
 
   Widget _buildPageStack() {
-    final currentPage = _pages[_currentIndex] ?? const SizedBox.shrink();
-    final previousPage = _pages[_previousIndex];
+    final outgoingIndex = _isPageTransitioning ? _previousIndex : null;
     final direction = _currentIndex > _previousIndex ? 1.0 : -1.0;
 
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _pageTransitionController,
-        builder: (context, child) {
-          final progress = _isPageTransitioning
-              ? _pageTransitionAnimation.value
-              : 1.0;
-
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              for (var index = 0; index < _pages.length; index++)
-                if (_pages[index] != null &&
-                    index != _currentIndex &&
-                    (!_isPageTransitioning || index != _previousIndex))
-                  Offstage(
-                    child: TickerMode(enabled: false, child: _pages[index]!),
-                  ),
-              if (_isPageTransitioning && previousPage != null)
-                _PageTransitionLayer(
-                  page: previousPage,
-                  opacity: 1 - progress,
-                  offset: Offset(-direction * 0.035 * progress, 0),
-                  scale: 1 - (0.006 * progress),
-                  tickerEnabled: false,
-                ),
-              _PageTransitionLayer(
-                page: currentPage,
-                opacity: progress,
-                offset: Offset(direction * 0.08 * (1 - progress), 0),
-                scale: 0.985 + (0.015 * progress),
-                tickerEnabled: true,
-              ),
-            ],
-          );
-        },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 键跟随标签，重排绘制层级时保留页面的 State。
+          for (final index in [
+            for (var i = 0; i < _pages.length; i++)
+              if (_pages[i] != null && i != _currentIndex && i != outgoingIndex)
+                i,
+            ?outgoingIndex,
+            _currentIndex,
+          ])
+            _PageTransitionLayer(
+              key: ValueKey(index),
+              page: _pages[index]!,
+              active: index == _currentIndex,
+              outgoing: index == outgoingIndex,
+              direction: direction,
+              animation:
+                  _isPageTransitioning &&
+                      (index == _currentIndex || index == outgoingIndex)
+                  ? _pageTransitionAnimation
+                  : kAlwaysCompleteAnimation,
+            ),
+        ],
       ),
     );
   }
@@ -149,31 +143,57 @@ class _AppShellState extends State<AppShell>
 
 class _PageTransitionLayer extends StatelessWidget {
   const _PageTransitionLayer({
+    super.key,
     required this.page,
-    required this.opacity,
-    required this.offset,
-    required this.scale,
-    required this.tickerEnabled,
+    required this.active,
+    required this.outgoing,
+    required this.direction,
+    required this.animation,
   });
 
   final Widget page;
-  final double opacity;
-  final Offset offset;
-  final double scale;
-  final bool tickerEnabled;
+  final bool active;
+  final bool outgoing;
+  final double direction;
+  final Animation<double> animation;
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      ignoring: !tickerEnabled,
-      child: TickerMode(
-        enabled: tickerEnabled,
-        child: FractionalTranslation(
-          translation: offset,
-          child: Transform.scale(
-            alignment: Alignment.center,
-            scale: scale,
-            child: Opacity(opacity: opacity.clamp(0, 1), child: page),
+    return Offstage(
+      offstage: !active && !outgoing,
+      child: ExcludeFocus(
+        excluding: !active,
+        child: ExcludeSemantics(
+          excluding: !active,
+          child: IgnorePointer(
+            ignoring: !active,
+            child: TickerMode(
+              enabled: active,
+              child: AnimatedBuilder(
+                animation: animation,
+                child: page,
+                builder: (context, child) {
+                  final progress = animation.value;
+                  return FractionalTranslation(
+                    translation: Offset(
+                      outgoing
+                          ? -direction * 0.035 * progress
+                          : direction * 0.08 * (1 - progress),
+                      0,
+                    ),
+                    child: Transform.scale(
+                      scale: outgoing
+                          ? 1 - 0.006 * progress
+                          : 0.985 + 0.015 * progress,
+                      child: Opacity(
+                        opacity: outgoing ? 1 - progress : progress,
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
