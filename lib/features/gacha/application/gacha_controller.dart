@@ -16,6 +16,7 @@ class GachaController extends ChangeNotifier {
   var _pullCount = 42;
   var _isLoading = false;
   var _isInitialized = false;
+  var _disposed = false;
   String? _errorMessage;
 
   GachaCatalog? get catalog => _catalog;
@@ -26,7 +27,7 @@ class GachaController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> initialize() async {
-    if (_isInitialized) {
+    if (_disposed || _isInitialized) {
       return;
     }
     _isInitialized = true;
@@ -34,6 +35,7 @@ class GachaController extends ChangeNotifier {
     notifyListeners();
     try {
       final catalog = await repository.loadCatalog();
+      if (_disposed) return;
       _catalog = catalog;
       _selectedBannerIndex = catalog.banners.isEmpty
           ? 0
@@ -41,15 +43,17 @@ class GachaController extends ChangeNotifier {
       _lastResult = _firstFeaturedCard(catalog.cards);
       _errorMessage = null;
     } catch (error) {
-      _errorMessage = _messageForError(error, '卡池加载失败，请稍后重试');
+      if (!_disposed) {
+        _errorMessage = _messageForError(error, '卡池加载失败，请稍后重试');
+      }
     } finally {
       _isLoading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
   Future<void> retry() async {
-    if (_isLoading) {
+    if (_disposed || _isLoading) {
       return;
     }
     _isInitialized = false;
@@ -58,7 +62,10 @@ class GachaController extends ChangeNotifier {
 
   void selectBanner(int index) {
     final banners = _catalog?.banners ?? const <GachaBanner>[];
-    if (index < 0 || index >= banners.length || index == _selectedBannerIndex) {
+    if (_disposed ||
+        index < 0 ||
+        index >= banners.length ||
+        index == _selectedBannerIndex) {
       return;
     }
     _selectedBannerIndex = index;
@@ -67,7 +74,7 @@ class GachaController extends ChangeNotifier {
 
   Future<void> draw({required bool tenPull}) async {
     final catalog = _catalog;
-    if (_isLoading || catalog == null || catalog.banners.isEmpty) {
+    if (_disposed || _isLoading || catalog == null || catalog.banners.isEmpty) {
       return;
     }
     _isLoading = true;
@@ -78,14 +85,23 @@ class GachaController extends ChangeNotifier {
         bannerId: catalog.banners[_selectedBannerIndex].id,
         tenPull: tenPull,
       );
+      if (_disposed) return;
       _lastResult = result.card;
       _pullCount = result.pityCount;
     } catch (error) {
-      _errorMessage = _messageForError(error, '抽卡请求失败，请检查网络后重试');
+      if (!_disposed) {
+        _errorMessage = _messageForError(error, '抽卡请求失败，请检查网络后重试');
+      }
     } finally {
       _isLoading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   String _messageForError(Object error, String fallback) {

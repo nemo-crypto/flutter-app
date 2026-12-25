@@ -72,6 +72,35 @@ void main() {
       expect(repository.drawCalls, 1);
       expect(repository.lastTenPull, isFalse);
     });
+
+    test('控制器销毁后忽略卡池响应和重试', () async {
+      final repository = FakeGachaRepository();
+      final controller = GachaController(repository: repository);
+
+      final request = controller.initialize();
+      controller.dispose();
+      await request;
+      await controller.retry();
+
+      expect(controller.catalog, isNull);
+      expect(repository.loadCalls, 1);
+    });
+
+    test('控制器销毁后忽略抽卡失败和新的操作', () async {
+      final repository = FakeGachaRepository(failDraw: true);
+      final controller = GachaController(repository: repository);
+      await controller.initialize();
+
+      final request = controller.draw(tenPull: false);
+      controller.dispose();
+      await request;
+      await controller.draw(tenPull: true);
+      controller.selectBanner(1);
+
+      expect(controller.errorMessage, isNull);
+      expect(controller.selectedBannerIndex, 0);
+      expect(repository.drawCalls, 1);
+    });
   });
 }
 
